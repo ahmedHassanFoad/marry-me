@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Ensures proper scaling on mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Marry Me? 💍</title>
+
+    <!-- Google Fonts: Playfair Display for headings, Lato for body text -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Lato:wght@300;400&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Main stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <!-- =============================================
+         FLOATING HEARTS BACKGROUND
+         Heart <div> elements are injected here by
+         script.js at runtime for animation variety.
+    ================================================ -->
+    <div class="hearts-container" aria-hidden="true"></div>
+
+    <!-- =============================================
+         MAIN PROPOSAL CARD
+         Centered glass-morphism card holding the
+         proposal text and the two answer buttons.
+    ================================================ -->
+    <main class="card">
+      <!-- Decorative top ring icon -->
+      <div class="ring-icon" aria-hidden="true">💍</div>
+
+      <!-- Primary heading -->
+      <h1>Marry Me?</h1>
+
+      <!-- Romantic subtitle -->
+      <p class="subtitle">
+        Every moment with you feels like forever&hellip;<br />
+        and I want forever to be with you.
+      </p>
+
+      <!-- Answer buttons -->
+      <div class="btn-group">
+        <!-- YES: stable, always clickable -->
+        <button id="yes-btn" aria-label="Yes, I will marry you">
+          Yes 💖
+        </button>
+
+        <!-- NO: will flee the cursor / finger on hover or touch -->
+        <button id="no-btn" aria-label="No">
+          No 💔
+        </button>
+      </div>
+    </main>
+
+    <!-- =============================================
+         CELEBRATION OVERLAY
+         Hidden by default. Shown when "Yes" is
+         clicked. Contains the confetti canvas and
+         the congratulatory message.
+    ================================================ -->
+    <div id="overlay" class="hidden" role="dialog" aria-modal="true" aria-label="Celebration">
+      <!-- Canvas for the confetti particle animation -->
+      <canvas id="confetti-canvas"></canvas>
+
+      <!-- Sweet congratulatory message -->
+      <div class="yes-content">
+        <div class="big-heart" aria-hidden="true">❤️</div>
+        <p id="yes-message">
+          You just made me the happiest<br />person alive ❤️
+        </p>
+        <p class="yes-sub">Now and always, together. 💍</p>
+      </div>
+    </div>
+
+    <!-- Main JavaScript (deferred so DOM is ready) -->
+    <script src="script.js" defer></script>
+  </body>
+</html>

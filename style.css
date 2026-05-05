@@ -1,0 +1,414 @@
+/* ================================================
+   ROMANTIC "MARRY ME?" PAGE  —  style.css
+   ================================================ */
+
+/* --------------------------------------------------
+   1. DESIGN TOKENS (CSS Custom Properties)
+   -------------------------------------------------- */
+:root {
+  --pink:          #ff6b9d;
+  --pink-light:    #ffb3cc;
+  --pink-dark:     #e0477a;
+  --red:           #c0392b;
+  --rose:          #f7cad0;
+  --soft-white:    rgba(255, 255, 255, 0.85);
+  --glass-bg:      rgba(255, 255, 255, 0.18);
+  --glass-border:  rgba(255, 255, 255, 0.35);
+  --shadow-color:  rgba(200, 50, 100, 0.25);
+  --text-dark:     #4a1020;
+  --text-medium:   #7a3050;
+
+  /* Timing */
+  --transition-fast:   0.2s ease;
+  --transition-medium: 0.4s ease;
+}
+
+/* --------------------------------------------------
+   2. RESET & BASE
+   -------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  min-height: 100dvh;      /* dynamic viewport height — works on mobile browsers */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;         /* prevents scrollbars from the escaping No button */
+  font-family: 'Lato', sans-serif;
+  color: var(--text-dark);
+
+  /* Animated romantic gradient background */
+  background: linear-gradient(
+    135deg,
+    #ffe0ec 0%,
+    #ffb3cc 25%,
+    #ff6b9d 50%,
+    #c0392b 75%,
+    #8b0a3a 100%
+  );
+  background-size: 400% 400%;
+  animation: gradient-shift 12s ease infinite;
+}
+
+/* Slowly pan the gradient for a living, breathing feel */
+@keyframes gradient-shift {
+  0%   { background-position: 0%   50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0%   50%; }
+}
+
+/* --------------------------------------------------
+   3. FLOATING HEARTS BACKGROUND
+   -------------------------------------------------- */
+
+/* Container sits behind everything; does NOT capture pointer events */
+.hearts-container {
+  position: fixed;
+  inset: 0;                /* shorthand for top/right/bottom/left: 0 */
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+/* Individual heart element — shape built with CSS only */
+.heart {
+  position: absolute;
+  bottom: -60px;           /* start below the viewport */
+  left: var(--x, 50%);    /* horizontal position set per element by JS */
+  width:  var(--size, 24px);
+  height: var(--size, 24px);
+  opacity: 0;
+  animation: float-up var(--duration, 8s) var(--delay, 0s) ease-in infinite;
+
+  /* CSS heart shape using pseudo-elements */
+  transform-origin: center center;
+}
+
+/* The heart shape: two rotated squares that share a corner */
+.heart::before,
+.heart::after {
+  content: '';
+  position: absolute;
+  width:  100%;
+  height: 100%;
+  border-radius: 50% 50% 0 0;  /* round the top of each lobe */
+  background: var(--color, rgba(255, 107, 157, 0.7));
+}
+
+.heart::before {
+  transform: rotate(-45deg);
+  transform-origin: 100% 100%;
+}
+
+.heart::after {
+  transform: rotate(45deg);
+  transform-origin: 0% 100%;
+}
+
+/* Hearts float upward, drift sideways, and fade in then out */
+@keyframes float-up {
+  0% {
+    opacity: 0;
+    transform: translateY(0) translateX(0) rotate(0deg) scale(0.8);
+  }
+  10% {
+    opacity: 0.8;
+  }
+  80% {
+    opacity: 0.5;
+  }
+  100% {
+    opacity: 0;
+    /* travel ~110 viewport-height upward plus a slight sideways drift */
+    transform: translateY(-110vh) translateX(var(--drift, 30px)) rotate(20deg) scale(1.1);
+  }
+}
+
+/* --------------------------------------------------
+   4. PROPOSAL CARD  (glass-morphism panel)
+   -------------------------------------------------- */
+.card {
+  position: relative;
+  z-index: 1;               /* sits above the hearts layer */
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  padding: 3rem 2.5rem 2.5rem;
+  max-width: 480px;
+  width: calc(100% - 2rem); /* 1rem margin each side on small screens */
+  border-radius: 24px;
+
+  /* Glass-morphism look */
+  background: var(--glass-bg);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 8px 32px var(--shadow-color),
+    0 1px 0 var(--glass-border) inset;
+
+  /* Subtle entrance animation */
+  animation: card-appear 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes card-appear {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Decorative ring emoji above the heading */
+.ring-icon {
+  font-size: clamp(2rem, 6vw, 3rem);
+  animation: ring-bounce 2.5s ease-in-out infinite;
+}
+
+@keyframes ring-bounce {
+  0%, 100% { transform: translateY(0) rotate(-5deg); }
+  50%       { transform: translateY(-8px) rotate(5deg); }
+}
+
+/* --------------------------------------------------
+   5. TYPOGRAPHY
+   -------------------------------------------------- */
+
+/* Main "Marry Me?" heading */
+h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 700;
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  line-height: 1.1;
+  text-align: center;
+  letter-spacing: -0.5px;
+
+  /* Gradient text clipping */
+  background: linear-gradient(135deg, #ffffff 0%, var(--pink-light) 40%, var(--pink) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+
+  /* Soft text glow */
+  filter: drop-shadow(0 2px 8px rgba(255, 107, 157, 0.5));
+}
+
+/* Romantic subtitle paragraph */
+.subtitle {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(0.85rem, 2.2vw, 1rem);
+  line-height: 1.7;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.9);
+  max-width: 30ch;
+}
+
+/* --------------------------------------------------
+   6. BUTTONS
+   -------------------------------------------------- */
+.btn-group {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin-top: 0.5rem;
+}
+
+/* Shared button base */
+button {
+  padding: 0.75rem 2rem;
+  font-size: clamp(1rem, 3vw, 1.15rem);
+  font-family: 'Lato', sans-serif;
+  font-weight: 400;
+  border: none;
+  border-radius: 50px;   /* pill shape */
+  cursor: pointer;
+  outline-offset: 3px;
+  transition:
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast),
+    background var(--transition-fast);
+}
+
+/* YES button — prominent, pink-to-red gradient */
+#yes-btn {
+  background: linear-gradient(135deg, var(--pink) 0%, var(--pink-dark) 50%, var(--red) 100%);
+  color: #fff;
+  box-shadow:
+    0 4px 16px rgba(192, 57, 43, 0.45),
+    0 1px 0 rgba(255,255,255,0.2) inset;
+  letter-spacing: 0.5px;
+}
+
+#yes-btn:hover {
+  transform: scale(1.07) translateY(-2px);
+  box-shadow:
+    0 8px 24px rgba(192, 57, 43, 0.55),
+    0 1px 0 rgba(255,255,255,0.2) inset;
+}
+
+#yes-btn:active {
+  transform: scale(0.97);
+}
+
+/* NO button — muted gray; movement is handled entirely by JS */
+#no-btn {
+  background: rgba(255, 255, 255, 0.25);
+  color: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  font-size: clamp(0.85rem, 2.5vw, 1rem);
+
+  /*
+   * The No button is moved to position: fixed by JS once the user
+   * first hovers or taps it. We pre-declare the transition so the
+   * teleport is snappy (no CSS transition on top/left so it jumps
+   * instantly and feels truly evasive).
+   */
+  transition:
+    background var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+/* --------------------------------------------------
+   7. CELEBRATION OVERLAY
+   -------------------------------------------------- */
+#overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  /* Deep romantic backdrop */
+  background: linear-gradient(
+    135deg,
+    rgba(192, 57, 43, 0.88) 0%,
+    rgba(139, 10, 58, 0.92) 100%
+  );
+
+  /* Fade-in animation (applied when .hidden is removed) */
+  animation: overlay-fade-in 0.6s ease both;
+}
+
+@keyframes overlay-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+/* Utility class to completely hide an element */
+.hidden {
+  display: none !important;
+}
+
+/* Confetti canvas covers the full overlay */
+#confetti-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Content (message) floats above the canvas */
+.yes-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+  padding: 0 1.5rem;
+  animation: yes-content-pop 0.7s 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+@keyframes yes-content-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* Large heart displayed above the message */
+.big-heart {
+  font-size: clamp(4rem, 15vw, 7rem);
+  animation: heartbeat 1.2s ease-in-out infinite;
+}
+
+@keyframes heartbeat {
+  0%, 100% { transform: scale(1); }
+  15%       { transform: scale(1.22); }
+  30%       { transform: scale(1); }
+  45%       { transform: scale(1.14); }
+  60%       { transform: scale(1); }
+}
+
+/* Main celebration message */
+#yes-message {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.4rem, 5vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+}
+
+/* Secondary celebration line */
+.yes-sub {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-style: italic;
+  font-size: clamp(1rem, 3vw, 1.3rem);
+  color: rgba(255, 255, 255, 0.85);
+}
+
+/* --------------------------------------------------
+   8. RESPONSIVE ADJUSTMENTS
+   -------------------------------------------------- */
+@media (max-width: 480px) {
+  .card {
+    padding: 2.25rem 1.5rem 2rem;
+    gap: 1rem;
+  }
+
+  .btn-group {
+    flex-direction: column; /* stack buttons vertically on very small screens */
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  button {
+    width: 80%;
+    max-width: 240px;
+  }
+}
+
+/* Respect user's preference for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
