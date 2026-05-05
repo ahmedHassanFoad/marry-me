@@ -125,68 +125,100 @@ function initHearts(container) {
    ============================================================ */
 
 /**
- * Moves the No button to a random position inside the safe viewport area
- * ensuring the button never gets clipped by the edge of the screen.
- * @param {HTMLButtonElement} btn
- */
-function moveNoButton(btn) {
-  const btnW  = btn.offsetWidth  || 100;
-  const btnH  = btn.offsetHeight || 44;
-  const vw    = window.innerWidth;
-  const vh    = window.innerHeight;
-
-  // Keep the button fully within the viewport with a small inset margin
-  const margin = 12;
-  const maxX   = vw - btnW - margin;
-  const maxY   = vh - btnH - margin;
-
-  const newLeft = rand(margin, maxX);
-  const newTop  = rand(margin, maxY);
-
-  btn.style.left = `${newLeft}px`;
-  btn.style.top  = `${newTop}px`;
-}
-
-/**
- * Sets up the evasive behaviour on the No button.
+ * Sets up the No button to continuously bounce around the viewport
+ * like a screensaver ball, staying strictly within the page boundaries.
+ * When the user tries to hover or tap it, the button bursts to a higher
+ * speed so it dashes away — making it impossible to click.
  *
- * Strategy:
- *  - On the very first interaction, promote the button to position: fixed
- *    so it can roam the entire viewport independently of normal flow.
- *  - On every subsequent hover / touchstart / click attempt, teleport
- *    it to a new random-but-safe location.
  * @param {HTMLButtonElement} btn
  */
 function initNoButton(btn) {
-  let isFixed = false;
+  const MARGIN       = 12;    // px gap from every edge
+  const BASE_SPEED   = 2.2;   // px per frame — normal cruising speed
+  const EVADE_SPEED  = 6.5;   // px per frame — speed when user gets close
+
+  // Switch to fixed immediately so the button is independent of page flow
+  btn.style.position = 'fixed';
+
+  // Derive safe dimensions after the button is fixed
+  // (use generous fallbacks in case offsetWidth hasn't settled yet)
+  const btnW = btn.offsetWidth  || 110;
+  const btnH = btn.offsetHeight || 46;
+
+  // Starting position — random but safely inside the viewport
+  let x  = rand(MARGIN, window.innerWidth  - btnW - MARGIN);
+  let y  = rand(MARGIN, window.innerHeight - btnH - MARGIN);
+
+  // Starting velocity — diagonal, random direction
+  const angle = rand(25, 65) * (Math.PI / 180);
+  let vx = BASE_SPEED * Math.cos(angle) * (Math.random() > 0.5 ? 1 : -1);
+  let vy = BASE_SPEED * Math.sin(angle) * (Math.random() > 0.5 ? 1 : -1);
+
+  // Apply initial position
+  btn.style.left = `${x}px`;
+  btn.style.top  = `${y}px`;
 
   /**
-   * Called on any interaction attempt with the No button.
+   * Animation loop — called every frame via requestAnimationFrame.
+   * Moves the button and bounces it off all four viewport edges.
+   */
+  function bounce() {
+    const bW   = btn.offsetWidth  || btnW;
+    const bH   = btn.offsetHeight || btnH;
+    const maxX = window.innerWidth  - bW - MARGIN;
+    const maxY = window.innerHeight - bH - MARGIN;
+
+    x += vx;
+    y += vy;
+
+    // Bounce off left / right walls
+    if (x <= MARGIN) {
+      x  = MARGIN;
+      vx = Math.abs(vx);   // ensure positive (moving right)
+    } else if (x >= maxX) {
+      x  = maxX;
+      vx = -Math.abs(vx);  // ensure negative (moving left)
+    }
+
+    // Bounce off top / bottom walls
+    if (y <= MARGIN) {
+      y  = MARGIN;
+      vy = Math.abs(vy);   // ensure positive (moving down)
+    } else if (y >= maxY) {
+      y  = maxY;
+      vy = -Math.abs(vy);  // ensure negative (moving up)
+    }
+
+    btn.style.left = `${x}px`;
+    btn.style.top  = `${y}px`;
+
+    requestAnimationFrame(bounce);
+  }
+
+  // Kick off the animation loop
+  requestAnimationFrame(bounce);
+
+  /**
+   * Called when the user tries to hover or tap the button.
+   * Bursts the velocity so the button dashes away.
    * @param {Event} e
    */
   function evade(e) {
-    // Prevent any accidental click from registering
     e.preventDefault();
     e.stopPropagation();
 
-    if (!isFixed) {
-      // First interaction: snapshot current position then switch to fixed
-      const rect = btn.getBoundingClientRect();
-      btn.style.position = 'fixed';
-      btn.style.left     = `${rect.left}px`;
-      btn.style.top      = `${rect.top}px`;
-      isFixed = true;
-    }
-
-    moveNoButton(btn);
+    // Keep the same direction but jump to evade speed
+    const len = Math.hypot(vx, vy) || 1;
+    vx = (vx / len) * EVADE_SPEED * (Math.random() > 0.5 ? 1 : -1);
+    vy = (vy / len) * EVADE_SPEED * (Math.random() > 0.5 ? 1 : -1);
   }
 
-  // Desktop: move on hover (before the user can click)
-  btn.addEventListener('mouseover',   evade);
-  // Mobile / touch: move on touch start
-  btn.addEventListener('touchstart',  evade, { passive: false });
-  // Fallback: if the user somehow clicks (very fast click on mobile)
-  btn.addEventListener('click',       evade);
+  // Desktop: speed burst on hover
+  btn.addEventListener('mouseover',  evade);
+  // Mobile: speed burst on touch
+  btn.addEventListener('touchstart', evade, { passive: false });
+  // Fallback click guard
+  btn.addEventListener('click',      evade);
 }
 
 /* ============================================================
