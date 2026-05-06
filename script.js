@@ -125,18 +125,27 @@ function initHearts(container) {
    ============================================================ */
 
 /**
- * Teleports the No button to a random position fully inside the viewport.
+ * Teleports the No button to a random position inside the centered square zone.
  * @param {HTMLButtonElement} btn
  */
 function moveNoButton(btn) {
-  const MARGIN = 12;
-  const btnW   = btn.offsetWidth  || 110;
-  const btnH   = btn.offsetHeight || 46;
-  const maxX   = window.innerWidth  - btnW - MARGIN;
-  const maxY   = window.innerHeight - btnH - MARGIN;
+  const MARGIN  = 12;
+  const btnW    = btn.offsetWidth  || 110;
+  const btnH    = btn.offsetHeight || 46;
 
-  btn.style.left = `${rand(MARGIN, maxX)}px`;
-  btn.style.top  = `${rand(MARGIN, maxY)}px`;
+  // Centered square zone — 55% of each viewport dimension
+  const zoneW   = window.innerWidth  * 0.55;
+  const zoneH   = window.innerHeight * 0.55;
+  const zoneX   = (window.innerWidth  - zoneW) / 2;
+  const zoneY   = (window.innerHeight - zoneH) / 2;
+
+  const minX    = zoneX + MARGIN;
+  const maxX    = zoneX + zoneW - btnW - MARGIN;
+  const minY    = zoneY + MARGIN;
+  const maxY    = zoneY + zoneH - btnH - MARGIN;
+
+  btn.style.left = `${rand(minX, maxX)}px`;
+  btn.style.top  = `${rand(minY, maxY)}px`;
 }
 
 /**
